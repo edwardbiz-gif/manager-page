@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+<title>NRBES Fix List</title>
+<!-- nrbes.html shell n1 (2026-12-02). Source of truth: operations-system/edge-functions/nrbes-static/nrbes.html.
+     Published by hand copy to the manager-page repo (GH Pages). API: Edge Function nrbes (JSON only).
+     Built from the prototype Eddie approved 12/2 (docs/plans/nrbes-fix-list/). English only, no verify step,
+     only urgent items carry a fix within window. Smoke test before every push: smoke_nrbes.py. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: one phone-width column. A status strip on top, then a stack of item rows that open in place. */
+:root {
+  --bg: #f3f5f7; --surface: #ffffff; --ink: #18222d; --muted: #5b6875; --line: #d5dbe1;
+  --accent: #1f5fa8; --accent-ink: #ffffff;
+  --open: #8a5a00; --open-bg: #fdf1d6; --prog: #1f5fa8; --prog-bg: #e2edf9;
+  --done: #1d6b3f; --done-bg: #dff3e6; --crit: #a1161f; --crit-bg: #fde8ea;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif; --body: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg: #10161c; --surface: #19222b; --ink: #e8edf2; --muted: #9aa7b4; --line: #2c3945;
+  --accent: #6aa9ee; --accent-ink: #0c1a29;
+  --open: #f0c060; --open-bg: #3a2c0c; --prog: #8fc0f5; --prog-bg: #152c45;
+  --done: #7fd6a0; --done-bg: #12321f; --crit: #ff8f97; --crit-bg: #3d1418; color-scheme: dark } }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+img { max-width: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 12px 110px; }
+.wrap { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+.back { color: var(--accent); font-weight: 600; text-decoration: none; font-size: 14px; }
+h1 { font-family: var(--display); font-size: 22px; margin: 4px 0 0; text-wrap: balance; }
+.sub { color: var(--muted); font-size: 13px; margin: 2px 0 0; }
+.bar { height: 10px; background: var(--line); border-radius: 99px; overflow: hidden; display: flex; }
+.bar i { display: block; height: 100%; } .bar .d { background: var(--done); } .bar .p { background: var(--prog); }
+.counts { display: flex; gap: 14px; font-size: 13px; color: var(--muted); flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+.counts b { color: var(--ink); }
+.crit { border: 2px solid var(--crit); background: var(--crit-bg); border-radius: 10px; padding: 10px 12px; }
+.crit strong { color: var(--crit); display: block; font-size: 13px; letter-spacing: .03em; text-transform: uppercase; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chips button { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 99px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.chips button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.list { display: flex; flex-direction: column; gap: 8px; }
+.item { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.row { display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; background: none; border: 0; color: inherit; font: inherit; padding: 12px; cursor: pointer; }
+.row .n { font-family: var(--display); color: var(--muted); min-width: 22px; font-variant-numeric: tabular-nums; }
+.row .n.u { color: var(--crit); font-weight: 600; }
+.row .t { flex: 1; min-width: 0; }
+.row .meta { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.row .side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.row .side img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); display: block; }
+.pill { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 99px; white-space: nowrap; }
+.s-open { background: var(--open-bg); color: var(--open); } .s-in_progress { background: var(--prog-bg); color: var(--prog); }
+.s-done { background: var(--done-bg); color: var(--done); }
+.body { border-top: 1px solid var(--line); padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+/* Walk photos are the point of the page on a phone: full card width, tap for full screen. */
+.walkph { margin: 0; }
+.zoom { display: block; padding: 0; border: 0; background: none; cursor: zoom-in; width: 100%; }
+.walkph img { width: 100%; max-height: 72vh; object-fit: contain; border-radius: 8px; border: 1px solid var(--line); background: #0b0f13; display: block; }
+.walkph figcaption { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.seg button { padding: 10px 4px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-weight: 600; font-size: 13.5px; cursor: pointer; }
+.seg button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+.seg button:disabled { opacity: .5; cursor: not-allowed; }
+label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--muted); font-weight: 500; }
+input[type=text], input[type=date], textarea { font: inherit; font-size: 16px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; width: 100%; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.proofs { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.proofs .zoom { width: auto; }
+.proofs img { width: 104px; height: 104px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); display: block; }
+.add { display: inline-flex; flex-direction: row; align-items: center; justify-content: center; gap: 6px; border: 1.5px dashed var(--accent); color: var(--accent); border-radius: 8px; padding: 10px 14px; font-weight: 600; font-size: 13.5px; cursor: pointer; }
+.add input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.hint { font-size: 12.5px; color: var(--muted); }
+button:focus-visible, a:focus-visible, .add:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.ghost { border: 1px solid var(--accent); color: var(--accent); background: none; border-radius: 8px; padding: 9px 12px; font: inherit; font-weight: 600; font-size: 13.5px; cursor: pointer; }
+.linkbox { font-size: 13px; word-break: break-all; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.foot { position: fixed; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--line);
+  padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.foot .in { max-width: 560px; margin: 0 auto; display: flex; gap: 10px; align-items: center; }
+.foot .msg { flex: 1; min-width: 0; font-size: 13px; color: var(--muted); }
+.send { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 8px; padding: 12px 16px; font: inherit; font-weight: 600; cursor: pointer; }
+.send:disabled { opacity: .45; cursor: not-allowed; }
+.sent { background: var(--done-bg); color: var(--done); border-radius: 10px; padding: 12px; font-size: 14px; }
+.errbox { background: var(--crit-bg); color: var(--crit); border-radius: 10px; padding: 12px; font-size: 14px; font-weight: 600; }
+table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--line); font-size: 13.5px; } th { color: var(--muted); font-weight: 600; font-size: 12px; }
+td .bar { height: 7px; min-width: 60px; }
+td a { color: inherit; text-decoration: none; display: block; } td a b { color: var(--accent); }
+h2 { font-family: var(--display); font-size: 16px; margin: 6px 0 0; }
+#lb { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, .94); display: flex; flex-direction: column; }
+#lbx { align-self: flex-end; margin: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px; background: #fff; color: #111; border: 0; border-radius: 8px; padding: 10px 16px; font: inherit; font-weight: 600; cursor: pointer; }
+#lbs { flex: 1; overflow: auto; display: grid; place-items: center; -webkit-overflow-scrolling: touch; }
+#lbi { max-width: 100%; max-height: 100%; display: block; cursor: zoom-in; }
+#lbi.z { max-width: none; max-height: none; width: 260%; cursor: zoom-out; }
+#lbc { color: #fff; font-size: 13px; text-align: center; padding: 8px 12px calc(10px + env(safe-area-inset-bottom, 0px)); }
+</style>
+</head>
+<body>
+<div class="wrap" id="view"><p class="sub" id="loading">Loading the fix list...</p></div>
+<div class="foot" id="foot" hidden><div class="in"><div class="msg" id="footmsg"></div><button class="send" id="sendbtn" type="button">Send update</button></div></div>
+<div id="lb" hidden><button id="lbx" type="button">Close</button><div id="lbs"><img id="lbi" alt=""></div><div id="lbc"></div></div>
+
+<script>
+(function () {
+  "use strict";
+  var API = "https://nnsuyrhubsidwmrrsumm.supabase.co/functions/v1/nrbes";
+  var T = new URLSearchParams(location.search).get("t") || "";
+  var D = null;            // last payload from the server
+  var E = {};              // unsent edits, by item id: {status, who, due, note}
+  var busy = {};           // item id -> a proof photo is uploading
+  var filter = "all", openId = null, sentMsg = "", errMsg = "", share = null, loadedAt = null, sending = false;
+  var label = { open: "Open", in_progress: "In progress", done: "Done" };
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function myName() { try { return localStorage.getItem("nrbes_name") || ""; } catch (e) { return ""; } }
+  function setName(v) { try { localStorage.setItem("nrbes_name", v); } catch (e) { /* private mode */ } }
+  var nameVal = myName();
+  function day(iso) { var d = new Date(String(iso).slice(0, 10) + "T12:00:00"); return ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d.getDay()] + " " + (d.getMonth() + 1) + "/" + d.getDate(); }
+  function when(ts) { var d = new Date(ts); return day(new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString()) + ", " + d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }); }
+  function api(method, body) {
+    var h = method === "GET" ? { "x-nrbes-t": T } : { "Content-Type": "application/json" };
+    return fetch(API, { method: method, headers: h, body: body ? JSON.stringify(body) : undefined })
+      .then(function (r) { return r.json().catch(function () { return { ok: false, error: "Something went wrong. Please try again." }; }); })
+      .catch(function () { return { ok: false, error: "No connection. Check your signal and try again." }; });
+  }
+  function store() {
+    if (!D || !D.stores.length) return null;
+    if (D.kind === "store") return D.stores[0];
+    var m = /^#s(\d+)$/.exec(location.hash);
+    return m ? D.stores.filter(function (s) { return s.id === +m[1]; })[0] || null : null;
+  }
+  function item(id) { var f = null; D.stores.forEach(function (s) { s.items.forEach(function (i) { if (i.id === id) f = i; }); }); return f; }
+  function val(i, f) { return E[i.id] && E[i.id][f] !== undefined ? E[i.id][f] : i[f]; }
+  function dirty(i) { var e = E[i.id]; return !!e && ["status", "who", "due", "note"].some(function (f) { return e[f] !== undefined && String(e[f]).trim() !== String(i[f]).trim(); }); }
+  function dirtyItems() { var out = []; if (D) D.stores.forEach(function (s) { s.items.forEach(function (i) { if (dirty(i)) out.push(i); }); }); return out; }
+  function setEdit(i, f, v) { (E[i.id] = E[i.id] || {})[f] = v; sentMsg = ""; }
+  function tag(i) { return i.urgent ? "fix first item" : "#" + i.n; }
+  function cnt(s, st) { return s.items.filter(function (i) { return val(i, "status") === st; }).length; }
+  function overdue(i) { var d = val(i, "due"); return !!d && d < D.today && val(i, "status") !== "done"; }
+  function pill(i) { var st = val(i, "status"); return '<span class="pill s-' + st + '">' + label[st] + "</span>"; }
+  function bar(d, p, t) { return '<div class="bar" role="img" aria-label="' + d + " of " + t + ' done"><i class="d" style="width:' + (t ? 100 * d / t : 0) + '%"></i><i class="p" style="width:' + (t ? 100 * p / t : 0) + '%"></i></div>'; }
+  function progress(s) {
+    var d = cnt(s, "done"), p = cnt(s, "in_progress"), t = s.items.length;
+    return bar(d, p, t) + '<div class="counts"><span><b>' + d + "</b> done</span><span><b>" + p + "</b> in progress</span><span><b>" + cnt(s, "open") + "</b> open</span><span>of <b>" + t + "</b></span></div>";
+  }
+  function rowInner(i) {
+    var st = val(i, "status"), who = val(i, "who"), due = val(i, "due"), meta = [];
+    if (i.win) meta.push("Fix within " + esc(i.win));
+    if (who) meta.push(esc(who));
+    if (due) meta.push("by " + day(due));
+    else if (st !== "done") meta.push("no fix date yet");
+    if (overdue(i)) meta.push("overdue");
+    if (i.proofs.length) meta.push(i.proofs.length + " proof photo" + (i.proofs.length > 1 ? "s" : ""));
+    if (dirty(i)) meta.push("not sent yet");
+    return '<span class="n' + (i.urgent ? " u" : "") + '">' + (i.urgent ? "!" : i.n) + '</span><span class="t">' + esc(i.text) +
+      '<span class="meta">' + meta.join(" · ") + '</span></span><span class="side">' + pill(i) +
+      (i.photos.length ? '<img src="' + esc(i.photos[0].thumb) + '" alt="" loading="lazy">' : "") + "</span>";
+  }
+  function itemHtml(i) {
+    var open = openId === i.id, st = val(i, "status");
+    var h = '<div class="item" id="item-' + i.id + '"><button class="row" type="button" data-open="' + i.id + '" aria-expanded="' + open + '">' + rowInner(i) + "</button>";
+    if (open) {
+      h += '<div class="body">' +
+        i.photos.map(function (p) {
+          return '<figure class="walkph"><button class="zoom" type="button" data-zoom="' + esc(p.url) + '" data-cap="' + esc(p.caption) + '" aria-label="Open the photo full screen">' +
+            '<img src="' + esc(p.url) + '" alt="Photo from the walk: ' + esc(p.caption) + '"></button>' +
+            "<figcaption>Photo from the walk, " + day(i.walk_date) + ": " + esc(p.caption) + ". Tap to see it full screen.</figcaption></figure>";
+        }).join("") +
+        '<div class="seg" role="group" aria-label="Status">' + ["open", "in_progress", "done"].map(function (s) {
+          return '<button type="button" data-status="' + s + '" data-id="' + i.id + '" aria-pressed="' + (st === s) + '" ' + (s === "done" && !i.proofs.length ? "disabled" : "") + ">" + label[s] + "</button>";
+        }).join("") + "</div>" +
+        (!i.proofs.length ? '<div class="hint">Add a proof photo to mark this one done.</div>' : "") +
+        '<div class="two"><label>Who fixes it<input type="text" maxlength="80" data-f="who" data-id="' + i.id + '" value="' + esc(val(i, "who")) + '" placeholder="Name or vendor"></label>' +
+        '<label>Fix by<input type="date" data-f="due" data-id="' + i.id + '" value="' + esc(val(i, "due")) + '"></label></div>' +
+        '<label>Note<textarea maxlength="1000" data-f="note" data-id="' + i.id + '" rows="2" placeholder="Part ordered, vendor called, anything Eddie should know">' + esc(val(i, "note")) + "</textarea></label>" +
+        '<div class="proofs">' + i.proofs.map(function (p) {
+          return '<button class="zoom" type="button" data-zoom="' + esc(p.url) + '" data-cap="Proof photo' + (p.by ? " from " + esc(p.by) : "") + '" aria-label="Open the proof photo full screen"><img src="' + esc(p.url) + '" alt="Proof photo" loading="lazy"></button>';
+        }).join("") +
+        (busy[i.id] ? '<span class="hint">Saving the photo...</span>' : '<label class="add">+ Add proof photo<input type="file" accept="image/*" data-proof="' + i.id + '"></label>') + "</div>" +
+        (i.by ? '<div class="hint">Last updated by ' + esc(i.by) + ", " + when(i.at) + ".</div>" : "") + "</div>";
+    }
+    return h + "</div>";
+  }
+  function through() { return '<p class="sub">Showing everything saved through ' + when(loadedAt) + '. <a class="back" href="#" data-reload="1">Refresh</a></p>'; }
+  function shareBox(s) {
+    if (share && share.store === s.id) {
+      return '<div class="card"><b>Link for ' + esc(s.name) + " only</b>" + '<div class="linkbox" id="sharelink">' + esc(share.url) + "</div>" +
+        '<div class="btns">' + (navigator.share ? '<button class="ghost" type="button" data-sharego="1">Share</button>' : "") + '<button class="ghost" type="button" data-sharecopy="1">Copy link</button></div>' +
+        '<div class="hint">' + (share.note ? esc(share.note) + " " : "") + "Anyone with this link can see and update this store's list, and nothing else.</div></div>";
+    }
+    return '<div class="btns"><button class="ghost" type="button" data-share="' + s.id + '">Share this list</button></div>';
+  }
+  function storeView(s) {
+    var w = s.walks[s.walks.length - 1];
+    var list = s.items.filter(function (i) { return filter === "all" || val(i, "status") === filter; });
+    var first = s.items.filter(function (i) { return i.urgent && val(i, "status") !== "done"; });
+    var chips = [["all", "All " + s.items.length], ["open", "Open " + cnt(s, "open")], ["in_progress", "In progress " + cnt(s, "in_progress")], ["done", "Done " + cnt(s, "done")]];
+    return (D.kind === "store" ? "" : '<a class="back" href="#all">&lsaquo; All stores</a>') +
+      "<div><h1>" + esc(s.name) + " #" + esc(s.nsn) + '</h1><p class="sub">NRBES fix list from the walk on ' + day(w.date) + (w.walked_by ? " by " + esc(w.walked_by) : "") + "." +
+      (s.gm ? " GM " + esc(s.gm) + (s.supervisor ? ", supervisor " + esc(s.supervisor) : "") + "." : "") + "</p></div>" +
+      progress(s) +
+      (errMsg ? '<div class="errbox" role="alert">' + esc(errMsg) + "</div>" : "") +
+      (sentMsg ? '<div class="sent" role="status">' + sentMsg + "</div>" : "") +
+      (first.length ? '<div class="crit"><strong>Fix first, safety critical' + (first[0].win ? " (" + esc(first[0].win) + ")" : "") + "</strong>" + first.map(function (i) { return esc(i.text); }).join("<br>") + "</div>" : "") +
+      '<div class="card"><label>Your name<input type="text" id="who-am-i" maxlength="60" autocomplete="name" value="' + esc(nameVal) + '" placeholder="So Eddie knows who updated the list"></label></div>' +
+      shareBox(s) +
+      '<div class="chips" role="group" aria-label="Filter">' + chips.map(function (c) { return '<button type="button" data-filter="' + c[0] + '" aria-pressed="' + (filter === c[0]) + '">' + c[1] + "</button>"; }).join("") + "</div>" +
+      '<div class="list">' + (list.map(itemHtml).join("") || '<p class="sub">Nothing in this group.</p>') + "</div>" + through();
+  }
+  function allView() {
+    var done = [], rows = "", gaps = "";
+    D.stores.forEach(function (s) {
+      var d = cnt(s, "done"), p = cnt(s, "in_progress"), t = s.items.length;
+      rows += '<tr><td><a href="#s' + s.id + '"><b>' + esc(s.name) + '</b><br><span class="sub">' + esc(s.supervisor || "") + "</span></a></td><td>" + d + " of " + t + "</td><td>" + bar(d, p, t) + "</td></tr>";
+      var od = s.items.filter(overdue).length, nd = s.items.filter(function (i) { return i.status !== "done" && !i.due; }).length;
+      var urg = s.items.filter(function (i) { return i.urgent && i.status !== "done"; }).length;
+      if (od || nd || urg) gaps += '<div class="item"><a class="row" href="#s' + s.id + '" style="text-decoration:none"><span class="t"><b>' + esc(s.name) + "</b>" +
+        '<span class="meta">' + [urg ? urg + " fix first item" + (urg > 1 ? "s" : "") + " still open" : "", od ? od + " overdue" : "", nd ? nd + " with no fix date" : ""].filter(Boolean).join(" · ") + "</span></span></a></div>";
+      s.items.forEach(function (i) { if (i.status === "done") done.push([s, i]); });
+    });
+    done.sort(function (a, b) { return String(b[1].done_at || "").localeCompare(String(a[1].done_at || "")); });
+    var dates = {}; D.stores.forEach(function (s) { s.walks.forEach(function (w) { dates[w.date] = 1; }); });
+    return "<div><h1>All stores</h1><p class=\"sub\">NRBES fix lists from the walk" + (Object.keys(dates).length > 1 ? "s" : "") + " on " + Object.keys(dates).sort().map(day).join(", ") + ". Tap a store to open its list.</p></div>" +
+      (errMsg ? '<div class="errbox" role="alert">' + esc(errMsg) + "</div>" : "") +
+      "<table><tr><th>Store</th><th>Done</th><th>Progress</th></tr>" + rows + "</table>" +
+      "<h2>Done, with proof photos</h2>" +
+      (done.length ? '<div class="list">' + done.slice(0, 40).map(function (x) {
+        var s = x[0], i = x[1];
+        return '<div class="item"><div class="body"><div><b>' + esc(s.name) + ", " + (i.urgent ? "fix first item" : "item " + i.n) + ".</b> " + esc(i.text) + "</div>" +
+          '<div class="proofs">' + i.proofs.map(function (p) { return '<button class="zoom" type="button" data-zoom="' + esc(p.url) + '" data-cap="Proof photo' + (p.by ? " from " + esc(p.by) : "") + '" aria-label="Open the proof photo full screen"><img src="' + esc(p.url) + '" alt="Proof photo" loading="lazy"></button>'; }).join("") + "</div>" +
+          '<div class="hint">Marked done' + (i.by ? " by " + esc(i.by) : "") + (i.done_at ? ", " + when(i.done_at) : "") + "." + (i.who ? " Fixed by " + esc(i.who) + "." : "") + (i.note ? " Note: " + esc(i.note) : "") + "</div></div></div>";
+      }).join("") + "</div>" : '<p class="sub">Nothing yet. When a store marks an item done, it shows up here with its proof photo.</p>') +
+      "<h2>Overdue or missing a date</h2>" +
+      (gaps ? '<div class="list">' + gaps + "</div>" : '<p class="sub">Every open item has a fix date and none is overdue.</p>') + through();
+  }
+  function footer() {
+    var s = store(), n = dirtyItems().length;
+    $("#foot").hidden = !s;
+    $("#footmsg").textContent = sending ? "Sending..." : n ? n + " item" + (n > 1 ? "s" : "") + " changed, not sent yet" : "No changes yet";
+    $("#sendbtn").disabled = !n || sending;
+  }
+  function render() {
+    if (!D) return;
+    var s = store(), v = $("#view");
+    if (!D.stores.length) v.innerHTML = '<div><h1>NRBES fix list</h1><p class="sub">There is no walk list for this link yet.</p></div>';
+    else v.innerHTML = s ? storeView(s) : allView();
+    footer();
+    window.__nrbes = { ready: true, kind: D.kind, view: s ? "store" : "all", items: document.querySelectorAll(".item").length };
+  }
+  function fail(msg) { $("#view").innerHTML = '<div><h1>NRBES fix list</h1></div><div class="errbox" role="alert">' + esc(msg) + "</div>"; $("#foot").hidden = true; window.__nrbes = { ready: true, error: msg, items: 0 }; }
+  function load(first) {
+    return api("GET").then(function (d) {
+      if (!d.ok) { if (first) fail(d.error || "This link isn't working."); else { errMsg = d.error || "Could not refresh."; render(); } return; }
+      D = d; loadedAt = Date.now(); render();
+    });
+  }
+  function needName() {
+    if (nameVal.trim().length >= 2) return true;
+    errMsg = "Type your name first."; render();
+    var el = $("#who-am-i"); if (el) { el.scrollIntoView({ block: "center" }); el.focus(); }
+    return false;
+  }
+  function shrink(file) {
+    return new Promise(function (resolve) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var max = 1600, w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, max / Math.max(w, h));
+        var cv = document.createElement("canvas"); cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+        cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+        var data = cv.toDataURL("image/jpeg", 0.8); URL.revokeObjectURL(url);
+        resolve({ mime: "image/jpeg", b64: data.split(",")[1] });
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        var fr = new FileReader();
+        fr.onload = function () { resolve({ mime: (file.type || "image/jpeg").toLowerCase(), b64: String(fr.result).split(",")[1] }); };
+        fr.readAsDataURL(file);
+      };
+      img.src = url;
+    });
+  }
+  function upload(id, file) {
+    if (!needName()) return;
+    busy[id] = true; errMsg = ""; render();
+    shrink(file).then(function (p) { return api("POST", { t: T, action: "proof", name: nameVal.trim(), item_id: id, mime: p.mime, b64: p.b64 }); }).then(function (r) {
+      busy[id] = false;
+      var i = item(id);
+      if (r.ok && i) { i.proofs.push(r.proof); if (val(i, "status") === "open") setEdit(i, "status", "in_progress"); }
+      else errMsg = r.error || "The photo didn't save. Try again.";
+      render();
+    });
+  }
+  function send() {
+    var ch = dirtyItems();
+    if (!ch.length || sending || !needName()) return;
+    sending = true; errMsg = ""; footer();
+    var s = store();
+    var body = { t: T, action: "save", name: nameVal.trim(), items: ch.map(function (i) { return { id: i.id, status: val(i, "status"), who: val(i, "who"), due: val(i, "due"), note: val(i, "note") }; }) };
+    var said = ch.map(function (i) { return tag(i) + " " + label[val(i, "status")].toLowerCase(); }).join(", ");
+    api("POST", body).then(function (r) {
+      sending = false;
+      if (!r.ok) { errMsg = r.error || "The update didn't save. Try again."; render(); window.scrollTo(0, 0); return; }
+      D = r.data; loadedAt = Date.now(); E = {}; openId = null;
+      sentMsg = "<b>Update sent.</b> " + ch.length + " item" + (ch.length > 1 ? "s" : "") + ": " + esc(said) + ". Eddie" + (s && s.supervisor ? " and " + esc(s.supervisor) : "") + " can see it now.";
+      render(); window.scrollTo(0, 0);
+    });
+  }
+  function copy(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return false; });
+    return Promise.resolve(false);
+  }
+  function doShare(sid) {
+    var s = D.stores.filter(function (x) { return x.id === sid; })[0];
+    if (!s) return;
+    if (D.kind === "store") { share = { store: sid, url: location.href.split("#")[0], note: "" }; render(); return; }
+    if (!needName()) return;
+    api("POST", { t: T, action: "share", name: nameVal.trim(), store_id: sid }).then(function (r) {
+      if (!r.ok) { errMsg = r.error || "Could not make a link. Try again."; render(); return; }
+      share = { store: sid, url: location.origin + location.pathname + "?t=" + r.token, note: "" }; render();
+      var el = $("#sharelink"); if (el) el.scrollIntoView({ block: "center" });
+    });
+  }
+  function zoom(url, cap) { $("#lbi").src = url; $("#lbi").className = ""; $("#lbc").textContent = (cap ? cap + ". " : "") + "Tap the photo to zoom in."; $("#lb").hidden = false; }
+  function unzoom() { $("#lb").hidden = true; $("#lbi").removeAttribute("src"); }
+
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (t.id === "lbi") { t.classList.toggle("z"); return; }
+    if (t.id === "lbx" || t.id === "lbs" || t.id === "lb") { unzoom(); return; }
+    var a = t.closest("a[data-reload]"); if (a) { e.preventDefault(); errMsg = ""; load(false); return; }
+    var b = t.closest("button"); if (!b) return;
+    if (b.dataset.zoom) { zoom(b.dataset.zoom, b.dataset.cap || ""); return; }
+    if (b.dataset.open) { openId = openId === +b.dataset.open ? null : +b.dataset.open; }
+    else if (b.dataset.filter) { filter = b.dataset.filter; }
+    else if (b.dataset.status) { var i = item(+b.dataset.id); if (!i) return; setEdit(i, "status", b.dataset.status); }
+    else if (b.dataset.share) { doShare(+b.dataset.share); return; }
+    else if (b.dataset.sharego && share) { navigator.share({ title: "NRBES fix list", url: share.url }).catch(function () {}); return; }
+    else if (b.dataset.sharecopy && share) { copy(share.url).then(function (ok) { share.note = ok ? "Link copied." : "Press and hold the link to copy it."; render(); }); return; }
+    else if (b.id === "sendbtn") { send(); return; }
+    else return;
+    render();
+  });
+  document.addEventListener("input", function (e) {
+    var el = e.target;
+    if (el.id === "who-am-i") { nameVal = el.value; setName(el.value.trim()); if (errMsg === "Type your name first.") errMsg = ""; return; }
+    if (el.dataset && el.dataset.f) { var i = item(+el.dataset.id); if (!i) return; setEdit(i, el.dataset.f, el.value); footer(); }
+  });
+  document.addEventListener("change", function (e) {
+    var el = e.target;
+    if (el.dataset && el.dataset.proof && el.files && el.files[0]) { upload(+el.dataset.proof, el.files[0]); return; }
+    // Refresh only the closed row line, so the field the person is moving to keeps its focus.
+    if (el.dataset && el.dataset.f) { var i = item(+el.dataset.id), row = $("#item-" + el.dataset.id + " .row"); if (i && row) row.innerHTML = rowInner(i); }
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("#lb").hidden) unzoom(); });
+  addEventListener("hashchange", function () { openId = null; filter = "all"; sentMsg = ""; errMsg = ""; share = null; render(); window.scrollTo(0, 0); });
+  addEventListener("beforeunload", function (e) { if (dirtyItems().length) { e.preventDefault(); e.returnValue = ""; } });
+
+  if (!T) fail("This link isn't working. Please text Eddie for a fresh one.");
+  else load(true);
+})();
+</script>
+</body>
+</html>
