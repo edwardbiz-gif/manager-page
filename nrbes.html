@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <title>NRBES Fix List</title>
-<!-- nrbes.html shell n1 (2026-12-02). Source of truth: operations-system/edge-functions/nrbes-static/nrbes.html.
+<!-- nrbes.html shell n2 (2026-12-02; n2 = quick fixes / longer term groups, as on the walk list PDFs). Source of truth: operations-system/edge-functions/nrbes-static/nrbes.html.
      Published by hand copy to the manager-page repo (GH Pages). API: Edge Function nrbes (JSON only).
      Built from the prototype Eddie approved 12/2 (docs/plans/nrbes-fix-list/). English only, no verify step,
      only urgent items carry a fix within window. Smoke test before every push: smoke_nrbes.py. -->
@@ -92,6 +92,7 @@ th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--line); 
 td .bar { height: 7px; min-width: 60px; }
 td a { color: inherit; text-decoration: none; display: block; } td a b { color: var(--accent); }
 h2 { font-family: var(--display); font-size: 16px; margin: 6px 0 0; }
+.grp { margin-top: 6px; } .grp h2 { margin: 0; }
 #lb { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, .94); display: flex; flex-direction: column; }
 #lbx { align-self: flex-end; margin: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px; background: #fff; color: #111; border: 0; border-radius: 8px; padding: 10px 16px; font: inherit; font-weight: 600; cursor: pointer; }
 #lbs { flex: 1; overflow: auto; display: grid; place-items: center; -webkit-overflow-scrolling: touch; }
@@ -139,7 +140,9 @@ h2 { font-family: var(--display); font-size: 16px; margin: 6px 0 0; }
   function dirty(i) { var e = E[i.id]; return !!e && ["status", "who", "due", "note"].some(function (f) { return e[f] !== undefined && String(e[f]).trim() !== String(i[f]).trim(); }); }
   function dirtyItems() { var out = []; if (D) D.stores.forEach(function (s) { s.items.forEach(function (i) { if (dirty(i)) out.push(i); }); }); return out; }
   function setEdit(i, f, v) { (E[i.id] = E[i.id] || {})[f] = v; sentMsg = ""; }
-  function tag(i) { return i.urgent ? "fix first item" : "#" + i.n; }
+  var groups = [["quick", "Quick fixes", "Get these done in the next few days."], ["longer", "Longer term", "Needs a vendor, parts, capital or scheduling."]];
+  function grp(i) { return i.group === "longer" ? "longer" : "quick"; }
+  function tag(i) { return (grp(i) === "longer" ? "longer term " : "quick fix ") + i.n; }
   function cnt(s, st) { return s.items.filter(function (i) { return val(i, "status") === st; }).length; }
   function overdue(i) { var d = val(i, "due"); return !!d && d < D.today && val(i, "status") !== "done"; }
   function pill(i) { var st = val(i, "status"); return '<span class="pill s-' + st + '">' + label[st] + "</span>"; }
@@ -157,7 +160,7 @@ h2 { font-family: var(--display); font-size: 16px; margin: 6px 0 0; }
     if (overdue(i)) meta.push("overdue");
     if (i.proofs.length) meta.push(i.proofs.length + " proof photo" + (i.proofs.length > 1 ? "s" : ""));
     if (dirty(i)) meta.push("not sent yet");
-    return '<span class="n' + (i.urgent ? " u" : "") + '">' + (i.urgent ? "!" : i.n) + '</span><span class="t">' + esc(i.text) +
+    return '<span class="n' + (i.urgent ? " u" : "") + '">' + i.n + '</span><span class="t">' + esc(i.text) +
       '<span class="meta">' + meta.join(" · ") + '</span></span><span class="side">' + pill(i) +
       (i.photos.length ? '<img src="' + esc(i.photos[0].thumb) + '" alt="" loading="lazy">' : "") + "</span>";
   }
@@ -168,8 +171,8 @@ h2 { font-family: var(--display); font-size: 16px; margin: 6px 0 0; }
       h += '<div class="body">' +
         i.photos.map(function (p) {
           return '<figure class="walkph"><button class="zoom" type="button" data-zoom="' + esc(p.url) + '" data-cap="' + esc(p.caption) + '" aria-label="Open the photo full screen">' +
-            '<img src="' + esc(p.url) + '" alt="Photo from the walk: ' + esc(p.caption) + '"></button>' +
-            "<figcaption>Photo from the walk, " + day(i.walk_date) + ": " + esc(p.caption) + ". Tap to see it full screen.</figcaption></figure>";
+            '<img src="' + esc(p.url) + '" alt="Photo from the walk' + (p.caption ? ": " + esc(p.caption) : "") + '"></button>' +
+            "<figcaption>Photo from the walk, " + day(i.walk_date) + (p.caption ? ": " + esc(p.caption) : "") + ". Tap to see it full screen.</figcaption></figure>";
         }).join("") +
         '<div class="seg" role="group" aria-label="Status">' + ["open", "in_progress", "done"].map(function (s) {
           return '<button type="button" data-status="' + s + '" data-id="' + i.id + '" aria-pressed="' + (st === s) + '" ' + (s === "done" && !i.proofs.length ? "disabled" : "") + ">" + label[s] + "</button>";
@@ -202,7 +205,8 @@ h2 { font-family: var(--display); font-size: 16px; margin: 6px 0 0; }
     var chips = [["all", "All " + s.items.length], ["open", "Open " + cnt(s, "open")], ["in_progress", "In progress " + cnt(s, "in_progress")], ["done", "Done " + cnt(s, "done")]];
     return (D.kind === "store" ? "" : '<a class="back" href="#all">&lsaquo; All stores</a>') +
       "<div><h1>" + esc(s.name) + " #" + esc(s.nsn) + '</h1><p class="sub">NRBES fix list from the walk on ' + day(w.date) + (w.walked_by ? " by " + esc(w.walked_by) : "") + "." +
-      (s.gm ? " GM " + esc(s.gm) + (s.supervisor ? ", supervisor " + esc(s.supervisor) : "") + "." : "") + "</p></div>" +
+      (s.gm ? " GM " + esc(s.gm) + (s.supervisor ? ", supervisor " + esc(s.supervisor) : "") + "." : "") + " " +
+      groups.map(function (g) { return s.items.filter(function (i) { return grp(i) === g[0]; }).length + " " + g[1].toLowerCase(); }).join(", ") + ".</p></div>" +
       progress(s) +
       (errMsg ? '<div class="errbox" role="alert">' + esc(errMsg) + "</div>" : "") +
       (sentMsg ? '<div class="sent" role="status">' + sentMsg + "</div>" : "") +
@@ -210,7 +214,10 @@ h2 { font-family: var(--display); font-size: 16px; margin: 6px 0 0; }
       '<div class="card"><label>Your name<input type="text" id="who-am-i" maxlength="60" autocomplete="name" value="' + esc(nameVal) + '" placeholder="So Eddie knows who updated the list"></label></div>' +
       shareBox(s) +
       '<div class="chips" role="group" aria-label="Filter">' + chips.map(function (c) { return '<button type="button" data-filter="' + c[0] + '" aria-pressed="' + (filter === c[0]) + '">' + c[1] + "</button>"; }).join("") + "</div>" +
-      '<div class="list">' + (list.map(itemHtml).join("") || '<p class="sub">Nothing in this group.</p>') + "</div>" + through();
+      (list.length ? groups.map(function (g) {
+        var part = list.filter(function (i) { return grp(i) === g[0]; });
+        return part.length ? '<div class="grp"><h2>' + g[1] + " (" + part.length + ')</h2><p class="sub">' + g[2] + '</p></div><div class="list">' + part.map(itemHtml).join("") + "</div>" : "";
+      }).join("") : '<p class="sub">Nothing in this group.</p>') + through();
   }
   function allView() {
     var done = [], rows = "", gaps = "";
@@ -231,7 +238,7 @@ h2 { font-family: var(--display); font-size: 16px; margin: 6px 0 0; }
       "<h2>Done, with proof photos</h2>" +
       (done.length ? '<div class="list">' + done.slice(0, 40).map(function (x) {
         var s = x[0], i = x[1];
-        return '<div class="item"><div class="body"><div><b>' + esc(s.name) + ", " + (i.urgent ? "fix first item" : "item " + i.n) + ".</b> " + esc(i.text) + "</div>" +
+        return '<div class="item"><div class="body"><div><b>' + esc(s.name) + ", " + tag(i) + ".</b> " + esc(i.text) + "</div>" +
           '<div class="proofs">' + i.proofs.map(function (p) { return '<button class="zoom" type="button" data-zoom="' + esc(p.url) + '" data-cap="Proof photo' + (p.by ? " from " + esc(p.by) : "") + '" aria-label="Open the proof photo full screen"><img src="' + esc(p.url) + '" alt="Proof photo" loading="lazy"></button>'; }).join("") + "</div>" +
           '<div class="hint">Marked done' + (i.by ? " by " + esc(i.by) : "") + (i.done_at ? ", " + when(i.done_at) : "") + "." + (i.who ? " Fixed by " + esc(i.who) + "." : "") + (i.note ? " Note: " + esc(i.note) : "") + "</div></div></div>";
       }).join("") + "</div>" : '<p class="sub">Nothing yet. When a store marks an item done, it shows up here with its proof photo.</p>') +
